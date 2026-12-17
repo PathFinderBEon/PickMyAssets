@@ -1,0 +1,49 @@
+# assets137
+
+**Un navigateur d'assets 3D en lecture seule pour Linux** (Rust + GTK4). Il affiche les vignettes de tes modèles, fichiers `.blend`, textures et `.paa` de DayZ, et permet de les glisser directement dans Blender.
+
+Il ne déplace, ne renomme, ne copie et ne modifie jamais tes fichiers : tes dossiers restent rangés comme tu l'as voulu.
+
+[English version](README.md)
+
+![assets137](captures/assets137.png)
+
+## Ce qu'il fait
+
+- **Modèles** : fbx, obj, glb/gltf, stl, ply, usd, abc, rendus par Blender en arrière-plan, seulement quand ils apparaissent à l'écran.
+- **Fichiers .blend** : il prend l'aperçu intégré, ou en calcule un s'il n'y en a pas. Les fichiers sont classés en *meshes* et *matériaux* d'après leur contenu réel.
+- **Textures** : png, jpg, tga, bmp, webp, tiff, exr, hdr, gif.
+- **DayZ** : textures `.paa` (DXT1 et DXT5, y compris les `_nohq` / `_smdi` aux canaux permutés). Les `.p3d` sont listés sans vignette.
+- Recherche par nom de fichier ou de dossier, filtre par type, tri par date, nom, taille ou dossier.
+- Glisser-déposer d'un ou plusieurs fichiers vers Blender ou une autre application.
+
+## Installation
+
+Il faut Rust (avec `cargo`), un compilateur C, GTK 4.12 ou plus récent, et Blender pour les vignettes des modèles. Sans Blender, les textures et les `.blend` avec aperçu intégré fonctionnent quand même.
+
+| Distribution | Paquets |
+|---|---|
+| Arch, CachyOS | `rust gtk4 base-devel blender` |
+| Fedora | `cargo gcc gtk4-devel blender` |
+| Debian, Ubuntu | `cargo build-essential libgtk-4-dev blender` |
+
+Développé et testé sous CachyOS (KDE Plasma, Wayland) avec Blender 5.2. Les autres distributions n'ont pas encore été testées.
+
+```sh
+git clone https://github.com/PathFinderBEon/assets137.git
+cd assets137
+sh installer.sh
+```
+
+Le script compile le programme et l'installe pour l'utilisateur courant seulement, dans `~/.local`. Clique ensuite sur **Dossiers** pour ajouter un dossier.
+
+## Bon à savoir
+
+- Blender est cherché dans `$ASSETS137_BLENDER`, puis `~/Documents/blender-*`, puis le `PATH`.
+- Les liens symboliques, les fichiers cachés et les autres disques montés dans un dossier sont ignorés.
+- Les vignettes sont dans `~/.cache/assets137` (effaçable sans risque), la liste des dossiers dans `~/.config/assets137/dossiers.txt`.
+- `assets137 --essai DOSSIER` fabrique toutes les vignettes sans fenêtre ; `assets137 --classer DOSSIER` liste les `.blend` d'après leur contenu.
+
+## Licence
+
+[GPL-3.0-or-later](LICENSE). Projet sans lien avec Bohemia Interactive ni la Blender Foundation.

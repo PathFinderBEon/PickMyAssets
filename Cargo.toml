@@ -1,0 +1,22 @@
+[package]
+name = "assets137"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/PathFinderBEon/assets137"
+readme = "README.md"
+description = "Navigateur d'assets 3D en lecture seule (meshes, .blend, textures, PAA DayZ)"
+
+[dependencies]
+gtk4 = { version = "0.10", features = ["v4_12"] }
+async-channel = "2"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tga", "bmp", "webp", "tiff", "exr", "hdr", "gif", "rayon"] }
+zstd = "0.13"
+flate2 = "1"
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true

@@ -1,0 +1,51 @@
+# assets137
+
+**A read-only 3D asset browser for Linux** (Rust + GTK4). It shows thumbnails of your models, `.blend` files, textures and DayZ `.paa` files, and lets you drag them straight into Blender.
+
+It never moves, renames, copies or modifies your files: your folders stay exactly as you organised them.
+
+[Version française](README.fr.md)
+
+![assets137](captures/assets137.png)
+
+## Features
+
+- **Models**: fbx, obj, glb/gltf, stl, ply, usd, abc, rendered by Blender in the background, only when they appear on screen.
+- **.blend files**: uses the embedded preview, or renders one if there is none. Files are sorted into *meshes* and *materials* from their actual content.
+- **Textures**: png, jpg, tga, bmp, webp, tiff, exr, hdr, gif.
+- **DayZ**: `.paa` textures (DXT1 and DXT5, including swizzled `_nohq` / `_smdi`). `.p3d` files are listed without a thumbnail.
+- Search by file or folder name, filter by type, sort by date, name, size or folder.
+- Drag and drop one or several files into Blender or any other application.
+
+The interface is in French only for now.
+
+## Install
+
+You need Rust (with `cargo`), a C compiler, GTK 4.12 or newer, and Blender for model thumbnails. Without Blender, textures and `.blend` files with an embedded preview still work.
+
+| Distribution | Packages |
+|---|---|
+| Arch, CachyOS | `rust gtk4 base-devel blender` |
+| Fedora | `cargo gcc gtk4-devel blender` |
+| Debian, Ubuntu | `cargo build-essential libgtk-4-dev blender` |
+
+Developed and tested on CachyOS (KDE Plasma, Wayland) with Blender 5.2. Other distributions have not been tested yet.
+
+```sh
+git clone https://github.com/PathFinderBEon/assets137.git
+cd assets137
+sh installer.sh
+```
+
+This builds the program and installs it for the current user only, in `~/.local`. Then click **Dossiers** to add a folder.
+
+## Good to know
+
+- Blender is looked up in `$ASSETS137_BLENDER`, then `~/Documents/blender-*`, then your `PATH`.
+- Symbolic links, hidden files and other disks mounted inside a folder are skipped.
+- Thumbnails are stored in `~/.cache/assets137` (safe to delete), the folder list in `~/.config/assets137/dossiers.txt`.
+- `assets137 --essai FOLDER` builds every thumbnail without a window; `assets137 --classer FOLDER` lists `.blend` files by content.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). Not affiliated with Bohemia Interactive or the Blender Foundation.
