@@ -1,4 +1,6 @@
-# assets137
+# PickMyAssets
+
+> *Pick my assets. Regarde, glisse, mais ne touche pas : c'est en lecture seule.*
 
 **Un navigateur d'assets 3D en lecture seule pour Linux** (Rust + GTK4). Il affiche les vignettes de tes modèles, fichiers `.blend`, textures et `.paa` de DayZ, et permet de les glisser directement dans Blender.
 
@@ -6,7 +8,7 @@ Il ne déplace, ne renomme, ne copie et ne modifie jamais tes fichiers : tes dos
 
 [English version](README.md)
 
-![assets137](captures/assets137.png)
+![PickMyAssets](captures/pickmyassets.png)
 
 ## Ce qu'il fait
 
@@ -30,8 +32,8 @@ Il faut Rust (avec `cargo`), un compilateur C, GTK 4.12 ou plus récent, et Blen
 Développé et testé sous CachyOS (KDE Plasma, Wayland) avec Blender 5.2. Les autres distributions n'ont pas encore été testées.
 
 ```sh
-git clone https://github.com/PathFinderBEon/assets137.git
-cd assets137
+git clone https://github.com/PathFinderBEon/PickMyAssets.git
+cd PickMyAssets
 sh installer.sh
 ```
 
@@ -39,10 +41,14 @@ Le script compile le programme et l'installe pour l'utilisateur courant seulemen
 
 ## Bon à savoir
 
-- Blender est cherché dans `$ASSETS137_BLENDER`, puis `~/Documents/blender-*`, puis le `PATH`.
+- Blender est cherché dans `$PICKMYASSETS_BLENDER`, puis `~/Documents/blender-*`, puis le `PATH`.
 - Les liens symboliques, les fichiers cachés et les autres disques montés dans un dossier sont ignorés.
-- Les vignettes sont dans `~/.cache/assets137` (effaçable sans risque), la liste des dossiers dans `~/.config/assets137/dossiers.txt`.
-- `assets137 --essai DOSSIER` fabrique toutes les vignettes sans fenêtre ; `assets137 --classer DOSSIER` liste les `.blend` d'après leur contenu.
+- Les vignettes sont dans `~/.cache/pickmyassets` (effaçable sans risque), la liste des dossiers dans `~/.config/pickmyassets/dossiers.txt`.
+- `pickmyassets --essai DOSSIER` fabrique toutes les vignettes sans fenêtre ; `pickmyassets --classer DOSSIER` liste les `.blend` d'après leur contenu.
+
+## Crédits
+
+Idée, choix et tests : PathFinderBEon. Code écrit avec Claude (Anthropic).
 
 ## Licence
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Lancé par assets137 dans un Blender en arrière-plan. N'enregistre JAMAIS de .blend :
+"""Lancé par PickMyAssets dans un Blender en arrière-plan. N'enregistre JAMAIS de .blend :
 ouvre ou importe chaque fichier, rend une image 256x256 (Workbench) dans le cache, et passe au suivant."""
 import os, sys, math
 import bpy
@@ -54,10 +54,10 @@ def rendre_materiau(_sc, sortie):
     mats.sort(key=lambda m: (m.asset_data is None, not m.use_nodes))
     if not mats:
         raise RuntimeError("aucun objet ni matériau dans ce .blend")
-    sc = bpy.data.scenes.new("a137")
+    sc = bpy.data.scenes.new("pickmyassets")
     bpy.context.window.scene = sc
     import bmesh
-    me = bpy.data.meshes.new("a137")
+    me = bpy.data.meshes.new("pickmyassets")
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")  # à créer AVANT la sphère, sinon calc_uvs ne remplit rien
     bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1, calc_uvs=True)
@@ -69,25 +69,25 @@ def rendre_materiau(_sc, sortie):
     bm.to_mesh(me)
     bm.free()
     me.materials.append(mats[0])
-    sc.collection.objects.link(bpy.data.objects.new("a137", me))
+    sc.collection.objects.link(bpy.data.objects.new("pickmyassets", me))
     for rot, force in (((0.7, 0.2, 0.6), 3.5), ((1.1, 0, -1.2), 1.2)):
-        l = bpy.data.lights.new("a137", "SUN")
+        l = bpy.data.lights.new("pickmyassets", "SUN")
         l.energy = force
         l.angle = 0.3
-        o = bpy.data.objects.new("a137", l)
+        o = bpy.data.objects.new("pickmyassets", l)
         o.rotation_euler = rot
         sc.collection.objects.link(o)
-    w = bpy.data.worlds.new("a137")
+    w = bpy.data.worlds.new("pickmyassets")
     w.use_nodes = True
     fond = next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
     if fond:
         fond.inputs[0].default_value = (0.55, 0.58, 0.62, 1)
         fond.inputs[1].default_value = 0.6
     sc.world = w
-    cam = bpy.data.cameras.new("a137")
+    cam = bpy.data.cameras.new("pickmyassets")
     cam.type = "ORTHO"
     cam.ortho_scale = 2.1
-    c = bpy.data.objects.new("a137", cam)
+    c = bpy.data.objects.new("pickmyassets", cam)
     c.location = (0, -5, 0)
     c.rotation_euler = (math.pi / 2, 0, 0)
     sc.collection.objects.link(c)
@@ -132,12 +132,12 @@ def rendre(sortie):
     loc = [inv @ (p - centre) for p in pts]
     x = [v.x for v in loc]
     y = [v.y for v in loc]
-    cam = bpy.data.cameras.new("a137")
+    cam = bpy.data.cameras.new("pickmyassets")
     cam.type = "ORTHO"
     cam.ortho_scale = max(max(x) - min(x), max(y) - min(y), 1e-5) * 1.08
     cam.clip_start = rayon * 0.01
     cam.clip_end = rayon * 10
-    ob = bpy.data.objects.new("a137", cam)
+    ob = bpy.data.objects.new("pickmyassets", cam)
     sc.collection.objects.link(ob)
     ob.rotation_mode = "QUATERNION"
     ob.rotation_quaternion = rot
@@ -165,10 +165,10 @@ def rendre(sortie):
 
 for ligne in open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"):
     num, sortie, chemin = ligne.rstrip("\n").split("\t", 2)
-    print(f"A137 DEBUT {num}", flush=True)
+    print(f"PMA DEBUT {num}", flush=True)
     try:
         importer(chemin)
         rendre(sortie)
-        print(f"A137 OK {num}", flush=True)
+        print(f"PMA OK {num}", flush=True)
     except Exception as e:
-        print(f"A137 KO {num} {str(e).strip().splitlines()[-1] if str(e).strip() else type(e).__name__}", flush=True)
+        print(f"PMA KO {num} {str(e).strip().splitlines()[-1] if str(e).strip() else type(e).__name__}", flush=True)

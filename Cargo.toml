@@ -1,9 +1,9 @@
 [package]
-name = "assets137"
+name = "pickmyassets"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/PathFinderBEon/assets137"
+repository = "https://github.com/PathFinderBEon/PickMyAssets"
 readme = "README.md"
 description = "Navigateur d'assets 3D en lecture seule (meshes, .blend, textures, PAA DayZ)"
 

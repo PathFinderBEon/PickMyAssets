@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Fabrique les vignettes. Les fichiers de l'utilisateur sont seulement LUS ; tout est écrit dans ~/.cache/assets137.
+//! Fabrique les vignettes. Les fichiers de l'utilisateur sont seulement LUS ; tout est écrit dans ~/.cache/pickmyassets.
 use crate::{paa, scan::{Asset, Genre}};
 use std::{fs, io::Read, path::{Path, PathBuf}, sync::Mutex};
 
@@ -8,7 +8,7 @@ pub struct Image { pub w: u32, pub h: u32, pub px: Vec<u8> }
 pub enum Vignette { Prete(Image), ABlender, Echec(String) }
 
 pub fn maison() -> PathBuf { PathBuf::from(std::env::var_os("HOME").expect("HOME")) }
-pub fn dossier_cache() -> PathBuf { maison().join(".cache/assets137") }
+pub fn dossier_cache() -> PathBuf { maison().join(".cache/pickmyassets") }
 
 /// Nom unique selon chemin + date + taille : un fichier modifié refait sa vignette tout seul.
 pub fn fichier_cache(a: &Asset) -> PathBuf {

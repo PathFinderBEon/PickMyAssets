@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! assets137 : navigateur d'assets 3D. Lecture seule : aucun fichier n'est déplacé, renommé ni modifié.
+//! PickMyAssets : navigateur d'assets 3D. Lecture seule : aucun fichier n'est déplacé, renommé ni modifié.
 mod blender;
 mod paa;
 mod scan;
@@ -72,7 +72,7 @@ impl Atelier {
     }
 }
 
-fn fichier_config() -> PathBuf { vignette::maison().join(".config/assets137/dossiers.txt") }
+fn fichier_config() -> PathBuf { vignette::maison().join(".config/pickmyassets/dossiers.txt") }
 fn lire_dossiers() -> Vec<PathBuf> {
     let t = fs::read_to_string(fichier_config()).unwrap_or_default();
     t.lines().filter(|l| !l.trim().is_empty()).map(PathBuf::from).collect()
@@ -349,7 +349,7 @@ fn construire(gapp: &gtk::Application) {
 
     let (tx, rx) = async_channel::unbounded();
     let app = Rc::new(App {
-        fenetre: gtk::ApplicationWindow::builder().application(gapp).title("assets137").default_width(1280).default_height(860).build(),
+        fenetre: gtk::ApplicationWindow::builder().application(gapp).title("PickMyAssets").default_width(1280).default_height(860).build(),
         store, filtre,
         grille: gtk::GridView::builder().model(&selection).min_columns(2).max_columns(24).build(),
         selection,
@@ -421,7 +421,7 @@ fn construire(gapp: &gtk::Application) {
     // ouvre le gestionnaire de fichiers du bureau (Dolphin, Nautilus…) sur le fichier
     let montrer = |v: &[Arc<Asset>]| if let Some(a) = v.first() {
         gtk::FileLauncher::new(Some(&gio::File::for_path(&a.path)))
-            .open_containing_folder(gtk::Window::NONE, gio::Cancellable::NONE, |r| if let Err(e) = r { eprintln!("assets137 : {e}"); });
+            .open_containing_folder(gtk::Window::NONE, gio::Cancellable::NONE, |r| if let Err(e) = r { eprintln!("PickMyAssets : {e}"); });
     };
     let a = app.clone();
     dossier.connect_clicked(move |_| montrer(&a.choisis()));
@@ -444,11 +444,11 @@ fn construire(gapp: &gtk::Application) {
     app.scanner();
     app.fenetre.present();
 
-    // essai sans regarder l'écran : ASSETS137_CAPTURE=/chemin.png [ASSETS137_CHERCHE=mot] [ASSETS137_TYPE=n]
-    if let Some(sortie) = std::env::var_os("ASSETS137_CAPTURE") {
-        if let Ok(m) = std::env::var("ASSETS137_CHERCHE") { recherche.set_text(&m); }
-        if let Some(n) = std::env::var("ASSETS137_TYPE").ok().and_then(|s| s.parse().ok()) { types.set_selected(n); }
-        let s = std::env::var("ASSETS137_ATTENTE").ok().and_then(|s| s.parse().ok()).unwrap_or(5);
+    // essai sans regarder l'écran : PICKMYASSETS_CAPTURE=/chemin.png [PICKMYASSETS_CHERCHE=mot] [PICKMYASSETS_TYPE=n]
+    if let Some(sortie) = std::env::var_os("PICKMYASSETS_CAPTURE") {
+        if let Ok(m) = std::env::var("PICKMYASSETS_CHERCHE") { recherche.set_text(&m); }
+        if let Some(n) = std::env::var("PICKMYASSETS_TYPE").ok().and_then(|s| s.parse().ok()) { types.set_selected(n); }
+        let s = std::env::var("PICKMYASSETS_ATTENTE").ok().and_then(|s| s.parse().ok()).unwrap_or(5);
         let f = app.fenetre.clone();
         glib::timeout_add_seconds_local_once(s, move || {
             let snap = gtk::Snapshot::new();
@@ -459,7 +459,7 @@ fn construire(gapp: &gtk::Application) {
     }
 }
 
-/// assets137 --essai dossier… : fabrique toutes les vignettes sans fenêtre et affiche le bilan.
+/// pickmyassets --essai dossier… : fabrique toutes les vignettes sans fenêtre et affiche le bilan.
 fn essai(d: Vec<PathBuf>) {
     let debut = std::time::Instant::now();
     let v: Vec<Arc<Asset>> = scan::parcourir(&d).into_iter().map(Arc::new).collect();
@@ -502,7 +502,7 @@ fn main() -> glib::ExitCode {
         for a in &v { println!("{}\t{}", ["?", "mesh", "matériau", "autre"][contenu(a) as usize], a.path.display()); }
         return glib::ExitCode::SUCCESS;
     }
-    let app = gtk::Application::builder().application_id("io.github.PathFinderBEon.assets137").build();
+    let app = gtk::Application::builder().application_id("io.github.PathFinderBEon.PickMyAssets").build();
     app.connect_activate(construire);
     app.run()
 }

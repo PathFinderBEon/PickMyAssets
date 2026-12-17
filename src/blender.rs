@@ -5,9 +5,9 @@ use std::{fs, io::{BufRead, BufReader, Write}, path::PathBuf, process::{Command,
 
 const DELAI: Duration = Duration::from_secs(120);
 
-/// Blender à utiliser : $ASSETS137_BLENDER, sinon le plus récent ~/Documents/blender-*, sinon celui du PATH.
+/// Blender à utiliser : $PICKMYASSETS_BLENDER, sinon le plus récent ~/Documents/blender-*, sinon celui du PATH.
 pub fn executable() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("ASSETS137_BLENDER") { return Some(p.into()); }
+    if let Some(p) = std::env::var_os("PICKMYASSETS_BLENDER") { return Some(p.into()); }
     let mut v: Vec<PathBuf> = fs::read_dir(maison().join("Documents")).into_iter().flatten().flatten()
         .filter(|e| e.file_name().to_string_lossy().starts_with("blender-"))
         .map(|e| e.path().join("blender")).filter(|p| p.is_file()).collect();
@@ -61,7 +61,7 @@ pub fn lot(mut reste: Vec<Arc<Asset>>, fini: &dyn Fn(&Asset, Result<Image, Strin
         loop {
             match rx.recv_timeout(DELAI) {
                 Ok(l) => {
-                    let Some(l) = l.strip_prefix("A137 ") else { continue };
+                    let Some(l) = l.strip_prefix("PMA ") else { continue };
                     let mut m = l.splitn(3, ' ');
                     let (quoi, id) = (m.next(), m.next().and_then(|s| s.trim().parse::<usize>().ok()));
                     match (quoi, id) {

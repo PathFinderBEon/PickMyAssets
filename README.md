@@ -1,4 +1,6 @@
-# assets137
+# PickMyAssets
+
+> *Pick my assets. Look, drag, but don't touch: it's read-only.*
 
 **A read-only 3D asset browser for Linux** (Rust + GTK4). It shows thumbnails of your models, `.blend` files, textures and DayZ `.paa` files, and lets you drag them straight into Blender.
 
@@ -6,7 +8,7 @@ It never moves, renames, copies or modifies your files: your folders stay exactl
 
 [Version française](README.fr.md)
 
-![assets137](captures/assets137.png)
+![PickMyAssets](captures/pickmyassets.png)
 
 ## Features
 
@@ -32,8 +34,8 @@ You need Rust (with `cargo`), a C compiler, GTK 4.12 or newer, and Blender for m
 Developed and tested on CachyOS (KDE Plasma, Wayland) with Blender 5.2. Other distributions have not been tested yet.
 
 ```sh
-git clone https://github.com/PathFinderBEon/assets137.git
-cd assets137
+git clone https://github.com/PathFinderBEon/PickMyAssets.git
+cd PickMyAssets
 sh installer.sh
 ```
 
@@ -41,10 +43,14 @@ This builds the program and installs it for the current user only, in `~/.local`
 
 ## Good to know
 
-- Blender is looked up in `$ASSETS137_BLENDER`, then `~/Documents/blender-*`, then your `PATH`.
+- Blender is looked up in `$PICKMYASSETS_BLENDER`, then `~/Documents/blender-*`, then your `PATH`.
 - Symbolic links, hidden files and other disks mounted inside a folder are skipped.
-- Thumbnails are stored in `~/.cache/assets137` (safe to delete), the folder list in `~/.config/assets137/dossiers.txt`.
-- `assets137 --essai FOLDER` builds every thumbnail without a window; `assets137 --classer FOLDER` lists `.blend` files by content.
+- Thumbnails are stored in `~/.cache/pickmyassets` (safe to delete), the folder list in `~/.config/pickmyassets/dossiers.txt`.
+- `pickmyassets --essai FOLDER` builds every thumbnail without a window; `pickmyassets --classer FOLDER` lists `.blend` files by content.
+
+## Credits
+
+Idea, choices and testing: PathFinderBEon. Code written with Claude (Anthropic).
 
 ## License
 
