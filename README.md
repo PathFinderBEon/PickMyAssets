@@ -8,6 +8,14 @@ It never moves, renames, copies or modifies your files: your folders stay exactl
 
 [Version française](README.fr.md)
 
+## Why this project
+
+I use Linux every day, seven days a week, and like many of us I keep running into the same thing: a handy tool exists, but only on Windows. Linux users are often forgotten.
+
+PickMyAssets is here to fill one of those gaps, and it is **completely free**: no paid version, no account, no subscription, no ads. The code is open, so it can stay that way.
+
+To be clear, I am not a programmer and I don't pretend to be one. I needed this tool, I decided how it should work and I test it on my own library; the code was written by Claude, an AI. The point is not to show off code, it is to share something useful.
+
 ![PickMyAssets](captures/pickmyassets.png)
 
 ## Features
@@ -50,7 +58,7 @@ This builds the program and installs it for the current user only, in `~/.local`
 
 ## Credits
 
-Idea, choices and testing: PathFinderBEon. Code written with Claude (Anthropic).
+Idea, choices and testing: PathFinderBEon. Code written by Claude (Anthropic).
 
 ## License
 

@@ -8,6 +8,14 @@ Il ne déplace, ne renomme, ne copie et ne modifie jamais tes fichiers : tes dos
 
 [English version](README.md)
 
+## Pourquoi ce projet
+
+J'utilise Linux tous les jours, 7 jours sur 7, et comme beaucoup d'entre nous je tombe toujours sur le même problème : l'outil pratique existe, mais seulement sous Windows. Les utilisateurs de Linux sont souvent oubliés.
+
+PickMyAssets est là pour combler un de ces manques, et il est **totalement gratuit** : pas de version payante, pas de compte, pas d'abonnement, pas de pub. Le code est ouvert, pour qu'il puisse le rester.
+
+Pour être clair : je ne suis pas programmeur et je ne fais pas semblant de l'être. J'avais besoin de cet outil, j'ai décidé comment il devait fonctionner et je le teste sur ma propre bibliothèque ; le code a été écrit par Claude, une IA. Le but n'est pas de montrer du code, c'est de partager quelque chose d'utile.
+
 ![PickMyAssets](captures/pickmyassets.fr.png)
 
 ## Ce qu'il fait
@@ -50,7 +58,7 @@ Le script compile le programme et l'installe pour l'utilisateur courant seulemen
 
 ## Crédits
 
-Idée, choix et tests : PathFinderBEon. Code écrit avec Claude (Anthropic).
+Idée, choix et tests : PathFinderBEon. Code écrit par Claude (Anthropic).
 
 ## Licence
 
