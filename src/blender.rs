@@ -16,6 +16,18 @@ pub fn executable() -> Option<PathBuf> {
         .or_else(|| ["/usr/local/bin/blender", "/usr/bin/blender"].iter().map(PathBuf::from).find(|p| p.is_file()))
 }
 
+/// Dans l'AppImage, AppRun règle quelques variables pour GTK : Blender doit retrouver celles du système.
+fn environnement_systeme(c: &mut Command) -> &mut Command {
+    if std::env::var_os("PICKMYASSETS_APPIMAGE").is_some() {
+        for v in ["GDK_PIXBUF_MODULE_FILE", "GIO_MODULE_DIR", "PICKMYASSETS_APPIMAGE", "APPDIR", "APPIMAGE", "ARGV0", "OWD"] { c.env_remove(v); }
+        match std::env::var_os("PICKMYASSETS_XDG_DATA_DIRS").filter(|v| !v.is_empty()) {
+            Some(v) => c.env("XDG_DATA_DIRS", v),
+            None => c.env_remove("XDG_DATA_DIRS"),
+        };
+    }
+    c
+}
+
 /// Traite un lot ; « fini » est appelé pour chaque fichier. Si Blender plante, seul le fichier fautif est marqué en échec.
 pub fn lot(mut reste: Vec<Arc<Asset>>, fini: &dyn Fn(&Asset, Result<Image, String>)) {
     let Some(exe) = executable() else {
@@ -36,7 +48,7 @@ pub fn lot(mut reste: Vec<Arc<Asset>>, fini: &dyn Fn(&Asset, Result<Image, Strin
             };
         }
         drop(f);
-        let enfant = Command::new("nice").args(["-n", "10"]).arg(&exe)
+        let enfant = environnement_systeme(&mut Command::new("nice")).args(["-n", "10"]).arg(&exe)
             .args(["-b", "--factory-startup", "--disable-autoexec", "--python"]).arg(&script).arg("--").arg(&liste)
             .env("BLENDER_USER_RESOURCES", cache.join("blender"))
             .env("PICKMYASSETS_VIDE", tr("aucun objet ni matériau dans ce .blend", "no object or material in this .blend"))

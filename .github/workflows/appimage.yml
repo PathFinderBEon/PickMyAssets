@@ -1,0 +1,70 @@
+# Fabrique l'AppImage, l'essaie sur plusieurs distributions, puis la joint à la version quand un tag v* est publié.
+name: AppImage
+on:
+  push:
+    branches: [appimage]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libgtk-4-dev librsvg2-common libgdk-pixbuf2.0-bin adwaita-icon-theme patchelf file desktop-file-utils
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: bash appimage/construire.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appimage
+          path: target/appimage/*.AppImage
+          if-no-files-found: error
+
+  essayer:
+    needs: construire
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: ubuntu-24.04, image: 'ubuntu:24.04', prep: 'apt-get update && apt-get install -y xvfb xauth libgtk-3-0t64 libgl1 libegl1 fonts-dejavu-core' }
+          - { nom: debian-13, image: 'debian:13', prep: 'apt-get update && apt-get install -y xvfb xauth libgtk-3-0t64 libgl1 libegl1 fonts-dejavu-core' }
+          - { nom: fedora, image: 'fedora:latest', prep: 'dnf install -y xorg-x11-server-Xvfb xauth gtk3 mesa-libGL mesa-libEGL dejavu-sans-fonts which' }
+          - { nom: arch, image: 'archlinux:latest', prep: 'pacman -Syu --noconfirm xorg-server-xvfb xorg-xauth gtk3 mesa ttf-dejavu which' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: appimage, path: app }
+      - name: Essai dans ${{ matrix.image }}
+        run: |
+          chmod +x app/*.AppImage
+          docker run --rm -v "$PWD:/essai" -w /essai -e APPIMAGE_EXTRACT_AND_RUN=1 -e LANGUAGE=en ${{ matrix.image }} sh -ec '
+            (${{ matrix.prep }}) >/dev/null 2>&1
+            export HOME=/tmp/maison; mkdir -p $HOME/.config/pickmyassets
+            echo /essai/icones > $HOME/.config/pickmyassets/dossiers.txt
+            ./app/*.AppImage --check icones captures
+            PICKMYASSETS_CAPTURE=/essai/essai-${{ matrix.nom }}.png PICKMYASSETS_ATTENTE=6 GSK_RENDERER=cairo timeout 60 xvfb-run -a ./app/*.AppImage
+            test -s /essai/essai-${{ matrix.nom }}.png'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: capture-${{ matrix.nom }}
+          path: essai-*.png
+
+  publier:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: essayer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: appimage, path: app }
+      - run: |
+          cd app && sha256sum *.AppImage > SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" *.AppImage SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

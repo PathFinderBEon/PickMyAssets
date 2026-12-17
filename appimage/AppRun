@@ -1,0 +1,17 @@
+#!/bin/sh
+# Lance PickMyAssets depuis l'AppImage avec les bibliothèques GTK embarquées (trouvées par RPATH, sans LD_LIBRARY_PATH).
+ICI="$(dirname "$(readlink -f "$0")")"
+export PICKMYASSETS_APPIMAGE=1
+export PICKMYASSETS_XDG_DATA_DIRS="${XDG_DATA_DIRS:-}"
+export XDG_DATA_DIRS="$ICI/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+# Pas de modules GIO du système : ils sont faits pour une autre version de GLib.
+export GIO_MODULE_DIR="$ICI/usr/lib/gio/modules"
+unset GTK_PATH GTK_MODULES GIO_EXTRA_MODULES
+# La liste des lecteurs d'images (SVG des icônes) demande des chemins complets : on l'écrit au lancement.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/pickmyassets"
+mkdir -p "$cache"
+if sed "s|@ICI@|$ICI|g" "$ICI/usr/lib/gdk-pixbuf-2.0/loaders.cache.in" > "$cache/appimage-loaders.$$" 2>/dev/null; then
+    mv -f "$cache/appimage-loaders.$$" "$cache/appimage-loaders.cache"
+    export GDK_PIXBUF_MODULE_FILE="$cache/appimage-loaders.cache"
+fi
+exec "$ICI/usr/bin/pickmyassets" "$@"
