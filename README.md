@@ -29,7 +29,19 @@ To be clear, I am not a programmer and I don't pretend to be one. I needed this 
 
 The interface is in English, or in French if your system is. To force one: `LANGUAGE=en pickmyassets`.
 
-## Install
+## Download (AppImage)
+
+The easiest way: one file, nothing to install or compile.
+
+1. Download `PickMyAssets-…-x86_64.AppImage` from the [latest release](https://github.com/PathFinderBEon/PickMyAssets/releases/latest).
+2. Make it executable: right-click > Properties > Permissions, or `chmod +x PickMyAssets-*.AppImage`.
+3. Double-click it, then click **Folders** to add a folder.
+
+It needs a 64-bit PC (x86_64) and a recent distribution: Ubuntu 24.04 or newer, Debian 13, Fedora, Arch... Ubuntu 22.04 and Debian 12 are too old. Blender is not included: install it as usual to get model thumbnails.
+
+If it does not start because of FUSE, run it with `--appimage-extract-and-run`.
+
+## Install from source
 
 You need Rust (with `cargo`), a C compiler, GTK 4.12 or newer, and Blender for model thumbnails. Without Blender, textures and `.blend` files with an embedded preview still work.
 
@@ -39,7 +51,7 @@ You need Rust (with `cargo`), a C compiler, GTK 4.12 or newer, and Blender for m
 | Fedora | `cargo gcc gtk4-devel blender` |
 | Debian, Ubuntu | `cargo build-essential libgtk-4-dev blender` |
 
-Developed and tested on CachyOS (KDE Plasma, Wayland) with Blender 5.2. Other distributions have not been tested yet.
+Developed and tested on CachyOS (KDE Plasma, Wayland) with Blender 5.2. The AppImage is also started automatically on Ubuntu 24.04, Debian 13, Fedora and Arch, but only with image files and without Blender: feedback from real desktops is welcome in the [issues](https://github.com/PathFinderBEon/PickMyAssets/issues).
 
 ```sh
 git clone https://github.com/PathFinderBEon/PickMyAssets.git

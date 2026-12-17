@@ -2,7 +2,6 @@
 name: AppImage
 on:
   push:
-    branches: [appimage]
     tags: ['v*']
   workflow_dispatch:
 permissions:
