@@ -1,5 +1,6 @@
 #!/bin/sh
 # Compile et installe PickMyAssets pour l'utilisateur courant.
+# Builds and installs PickMyAssets for the current user.
 set -e
 cd "$(dirname "$0")"
 cargo build --release
@@ -14,10 +15,11 @@ cat > "$HOME/.local/share/applications/io.github.PathFinderBEon.PickMyAssets.des
 [Desktop Entry]
 Type=Application
 Name=PickMyAssets
-Comment=Navigateur d'assets 3D, textures et PAA (lecture seule)
+Comment=Read-only browser for 3D assets, textures and PAA files
+Comment[fr]=Navigateur d'assets 3D, textures et PAA (lecture seule)
 Exec=$HOME/.local/bin/pickmyassets
 Icon=io.github.PathFinderBEon.PickMyAssets
 Categories=Graphics;3DGraphics;
 FIN
 kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
-echo "Installé : $HOME/.local/bin/pickmyassets"
+echo "Installé / Installed: $HOME/.local/bin/pickmyassets"

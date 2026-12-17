@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Fabrique les vignettes. Les fichiers de l'utilisateur sont seulement LUS ; tout est écrit dans ~/.cache/pickmyassets.
-use crate::{paa, scan::{Asset, Genre}};
+use crate::{langue::tr, paa, scan::{Asset, Genre}};
 use std::{fs, io::Read, path::{Path, PathBuf}, sync::Mutex};
 
 pub const COTE: u32 = 256;
@@ -29,10 +29,10 @@ pub fn vignette(a: &Asset) -> Vignette {
     let r = match (a.genre, a.ext.as_str()) {
         (Genre::Modele, _) => return Vignette::ABlender,
         (Genre::Blend, _) => match blend(&a.path) { Some(i) => Ok(i), None => return Vignette::ABlender },
-        (_, "p3d") => return Vignette::Echec("pas encore d'aperçu pour les .p3d".into()),
+        (_, "p3d") => return Vignette::Echec(tr("pas encore d'aperçu pour les .p3d", "no preview for .p3d files yet").into()),
         (_, "paa") => fs::read(&a.path).map_err(|e| e.to_string())
             .and_then(|d| paa::decoder(&d, COTE as usize))
-            .and_then(|(w, h, p)| image::RgbaImage::from_raw(w, h, p).ok_or("PAA incohérent".into())),
+            .and_then(|(w, h, p)| image::RgbaImage::from_raw(w, h, p).ok_or(tr("PAA incohérent", "inconsistent PAA").into())),
         _ => texture(a),
     };
     match r {

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! PickMyAssets : navigateur d'assets 3D. Lecture seule : aucun fichier n'est déplacé, renommé ni modifié.
 mod blender;
+mod langue;
 mod paa;
 mod scan;
 mod vignette;
 
 use gtk4 as gtk;
 use gtk::{gdk, gio, glib, prelude::*};
+use langue::{fichiers, fr, tr};
 use scan::{Asset, Genre};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, fs, path::PathBuf, rc::Rc, sync::{Arc, Condvar, Mutex}};
 use vignette::{Image, Vignette};
@@ -48,7 +50,7 @@ impl Atelier {
                     Ok(Vignette::Prete(i)) => Ok(i),
                     Ok(Vignette::Echec(e)) => Err(e),
                     Ok(Vignette::ABlender) => { moi.files.lock().unwrap().blender.push(a); moi.reveil.notify_all(); continue }
-                    Err(_) => Err("fichier illisible".into()),
+                    Err(_) => Err(tr("fichier illisible", "unreadable file").into()),
                 };
                 if tx.send_blocking(Message::Vignette(a.id, r)).is_err() { return; }
             });
@@ -111,21 +113,23 @@ fn contenu(a: &Asset) -> u8 { a.contenu.load(std::sync::atomic::Ordering::Relaxe
 fn etiquette(a: &Asset) -> String {
     match contenu(a) {
         vignette::MESHES => "BLEND · MESH".into(),
-        vignette::MATERIAUX => "BLEND · MATÉRIAU".into(),
+        vignette::MATERIAUX => tr("BLEND · MATÉRIAU", "BLEND · MATERIAL").into(),
         _ => a.ext.to_uppercase(),
     }
 }
 
 fn taille_lisible(n: u64) -> String {
     let f = n as f64;
-    if n >= 1 << 30 { format!("{:.1} Go", f / 1073741824.) } else if n >= 1 << 20 { format!("{:.1} Mo", f / 1048576.) }
-    else { format!("{:.0} Ko", (f / 1024.).max(1.)) }.replace('.', ",")
+    let o = tr("o", "B");
+    let t = if n >= 1 << 30 { format!("{:.1} G{o}", f / 1073741824.) } else if n >= 1 << 20 { format!("{:.1} M{o}", f / 1048576.) }
+    else { format!("{:.0} K{o}", (f / 1024.).max(1.)) };
+    if fr() { t.replace('.', ",") } else { t }
 }
 
 impl App {
     fn scanner(&self) {
         self.tour.set(self.tour.get() + 1);
-        self.compte.set_text("Recherche…");
+        self.compte.set_text(tr("Recherche…", "Scanning…"));
         let (tx, d, t) = (self.tx.clone(), self.dossiers.borrow().clone(), self.tour.get());
         std::thread::spawn(move || { let _ = tx.send_blocking(Message::Scan(t, scan::parcourir(&d))); });
     }
@@ -173,7 +177,7 @@ impl App {
                 tx.insert(id, t);
             }
             Message::Vignette(id, Err(e)) => {
-                if let Some((_, l, ..)) = self.lies.borrow().get(&id) { l.set_text("pas d'aperçu"); l.set_tooltip_text(Some(&e)); }
+                if let Some((_, l, ..)) = self.lies.borrow().get(&id) { l.set_text(tr("pas d'aperçu", "no preview")); l.set_tooltip_text(Some(&e)); }
                 self.echecs.borrow_mut().insert(id, e);
             }
         }
@@ -194,7 +198,7 @@ impl App {
 
     fn compter(&self) {
         let (n, t) = (self.selection.n_items(), self.store.n_items());
-        self.compte.set_text(&if n == t { format!("{t} fichiers") } else { format!("{n} sur {t}") });
+        self.compte.set_text(&if n == t { fichiers(t as usize) } else { format!("{n} {} {t}", tr("sur", "of")) });
     }
 
     fn choisis(&self) -> Vec<Arc<Asset>> {
@@ -205,14 +209,14 @@ impl App {
     fn informer(&self) {
         let v = self.choisis();
         self.infos.set_text(&match v.as_slice() {
-            [] if self.dossiers.borrow().is_empty() => "Pour commencer, ajoute un dossier avec le bouton « Dossiers ».".to_string(),
-            [] => "Clique sur un fichier, ou glisse-le dans Blender.".to_string(),
+            [] if self.dossiers.borrow().is_empty() => tr("Pour commencer, ajoute un dossier avec le bouton « Dossiers ».", "To get started, add a folder with the “Folders” button.").to_string(),
+            [] => tr("Clique sur un fichier, ou glisse-le dans Blender.", "Click a file, or drag it into Blender.").to_string(),
             [a] => {
                 let dim = vignette::dimensions(a).map(|(w, h)| format!("{w} × {h}  ·  ")).unwrap_or_default();
-                let date = glib::DateTime::from_unix_local(a.mtime).and_then(|d| d.format("%d/%m/%Y %H:%M")).map(|s| s.to_string()).unwrap_or_default();
+                let date = glib::DateTime::from_unix_local(a.mtime).and_then(|d| d.format(tr("%d/%m/%Y %H:%M", "%Y-%m-%d %H:%M"))).map(|s| s.to_string()).unwrap_or_default();
                 format!("{}  ·  {dim}{}  ·  {date}\n{}", a.nom, taille_lisible(a.taille), a.path.display())
             }
-            v => format!("{} fichiers choisis  ·  {}", v.len(), taille_lisible(v.iter().map(|a| a.taille).sum())),
+            v => format!("{} {}  ·  {}", fichiers(v.len()), tr("choisis", "selected"), taille_lisible(v.iter().map(|a| a.taille).sum())),
         });
     }
 
@@ -221,7 +225,7 @@ impl App {
         for (n, d) in self.dossiers.borrow().iter().enumerate() {
             let l = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let nom = gtk::Label::builder().label(d.display().to_string()).hexpand(true).xalign(0.).build();
-            let x = gtk::Button::builder().icon_name("list-remove-symbolic").tooltip_text("Ne plus afficher ce dossier (rien n'est supprimé)").has_frame(false).build();
+            let x = gtk::Button::builder().icon_name("list-remove-symbolic").tooltip_text(tr("Ne plus afficher ce dossier (rien n'est supprimé)", "Stop showing this folder (nothing is deleted)")).has_frame(false).build();
             let moi = Rc::downgrade(self);
             x.connect_clicked(move |_| if let Some(a) = moi.upgrade() {
                 a.dossiers.borrow_mut().remove(n);
@@ -287,7 +291,7 @@ fn cellules(app: &Rc<App>) -> gtk::SignalListItemFactory {
         let echec = app.echecs.borrow().get(&a.id).cloned();
         app.lies.borrow_mut().insert(a.id, (image, attente.clone(), badge, a.clone()));
         match echec {
-            Some(e) => { attente.set_text("pas d'aperçu"); attente.set_tooltip_text(Some(&e)); }
+            Some(e) => { attente.set_text(tr("pas d'aperçu", "no preview")); attente.set_tooltip_text(Some(&e)); }
             None => { attente.set_text("…"); if t.is_none() { app.atelier.demander(a); } }
         }
     });
@@ -331,9 +335,10 @@ fn construire(gapp: &gtk::Application) {
     if let Some(s) = gtk::Settings::default() { s.set_gtk_application_prefer_dark_theme(true); }
 
     let store = gio::ListStore::new::<glib::BoxedAnyObject>();
-    let recherche = gtk::SearchEntry::builder().placeholder_text("Chercher un nom ou un dossier…").width_chars(32).build();
-    let types = gtk::DropDown::from_strings(&["Tout", "Modèles 3D", "Tous les .blend", ".blend : meshes", ".blend : matériaux", "Textures", "DayZ (.paa, .p3d)"]);
-    let tri = gtk::DropDown::from_strings(&["Plus récents", "Nom", "Plus gros", "Par dossier"]);
+    let recherche = gtk::SearchEntry::builder().placeholder_text(tr("Chercher un nom ou un dossier…", "Search by file or folder name…")).width_chars(32).build();
+    let types = gtk::DropDown::from_strings(&[tr("Tout", "Everything"), tr("Modèles 3D", "3D models"), tr("Tous les .blend", "All .blend files"), tr(".blend : meshes", ".blend: meshes"),
+        tr(".blend : matériaux", ".blend: materials"), "Textures", "DayZ (.paa, .p3d)"]);
+    let tri = gtk::DropDown::from_strings(&[tr("Plus récents", "Newest"), tr("Nom", "Name"), tr("Plus gros", "Largest"), tr("Par dossier", "By folder")]);
 
     let critere: Rc<RefCell<(Vec<String>, u32)>> = Default::default();
     let c2 = critere.clone();
@@ -367,13 +372,13 @@ fn construire(gapp: &gtk::Application) {
     let defile = gtk::ScrolledWindow::builder().child(&grille).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build();
 
     // dossiers
-    let ajouter = gtk::Button::with_label("Ajouter un dossier…");
+    let ajouter = gtk::Button::with_label(tr("Ajouter un dossier…", "Add a folder…"));
     let boite = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).margin_top(8).margin_bottom(8).margin_start(8).margin_end(8).build();
     boite.append(&app.liste_dossiers);
     boite.append(&ajouter);
     let bulle = gtk::Popover::builder().child(&boite).build();
-    let b_dossiers = gtk::MenuButton::builder().label("Dossiers").popover(&bulle).build();
-    let relire = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Relire les dossiers").build();
+    let b_dossiers = gtk::MenuButton::builder().label(tr("Dossiers", "Folders")).popover(&bulle).build();
+    let relire = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Relire les dossiers", "Rescan folders")).build();
 
     let tete = gtk::HeaderBar::new();
     tete.pack_start(&b_dossiers);
@@ -385,8 +390,8 @@ fn construire(gapp: &gtk::Application) {
     app.fenetre.set_titlebar(Some(&tete));
 
     // bas
-    let dossier = gtk::Button::with_label("Montrer dans son dossier");
-    let copier = gtk::Button::with_label("Copier le chemin");
+    let dossier = gtk::Button::with_label(tr("Montrer dans son dossier", "Show in folder"));
+    let copier = gtk::Button::with_label(tr("Copier le chemin", "Copy path"));
     let bas = gtk::Box::builder().spacing(8).css_classes(["infos"]).build();
     bas.append(&app.infos);
     for b in [&copier, &dossier] { b.set_valign(gtk::Align::Center); bas.append(b); }
@@ -430,7 +435,7 @@ fn construire(gapp: &gtk::Application) {
     let a = app.clone();
     ajouter.connect_clicked(move |_| {
         let a2 = a.clone();
-        gtk::FileDialog::builder().title("Dossier à afficher").build().select_folder(Some(&a.fenetre), gio::Cancellable::NONE, move |r| {
+        gtk::FileDialog::builder().title(tr("Dossier à afficher", "Folder to show")).build().select_folder(Some(&a.fenetre), gio::Cancellable::NONE, move |r| {
             if let Some(p) = r.ok().and_then(|f| f.path()) {
                 if !a2.dossiers.borrow().contains(&p) { a2.dossiers.borrow_mut().push(p); a2.dossiers_changes(); }
             }
@@ -459,13 +464,13 @@ fn construire(gapp: &gtk::Application) {
     }
 }
 
-/// pickmyassets --essai dossier… : fabrique toutes les vignettes sans fenêtre et affiche le bilan.
+/// pickmyassets --check dossier… (ou --essai) : fabrique toutes les vignettes sans fenêtre et affiche le bilan.
 fn essai(d: Vec<PathBuf>) {
     let debut = std::time::Instant::now();
     let v: Vec<Arc<Asset>> = scan::parcourir(&d).into_iter().map(Arc::new).collect();
     let bilan: Mutex<std::collections::BTreeMap<String, (u32, u32)>> = Default::default();
     let noter = |a: &Asset, r: Result<(), String>| {
-        if let Err(e) = &r { println!("ÉCHEC {} : {e}", a.path.display()); }
+        if let Err(e) = &r { println!("{} {} : {e}", tr("ÉCHEC", "FAILED"), a.path.display()); }
         let mut b = bilan.lock().unwrap();
         let x = b.entry(a.ext.clone()).or_default();
         if r.is_ok() { x.0 += 1 } else { x.1 += 1 }
@@ -477,29 +482,29 @@ fn essai(d: Vec<PathBuf>) {
             Ok(Vignette::Prete(_)) => noter(a, Ok(())),
             Ok(Vignette::Echec(e)) => noter(a, Err(e)),
             Ok(Vignette::ABlender) => ab.lock().unwrap().push(a.clone()),
-            Err(_) => noter(a, Err("panique".into())),
+            Err(_) => noter(a, Err(tr("fichier illisible", "unreadable file").into())),
         }
     }); });
-    println!("{} fichiers, {:.1} s hors Blender", v.len(), debut.elapsed().as_secs_f32());
+    println!("{}, {:.1} s {}", fichiers(v.len()), debut.elapsed().as_secs_f32(), tr("hors Blender", "without Blender"));
     let ab = ab.into_inner().unwrap();
-    println!("{} à rendre par Blender", ab.len());
+    println!("{} {}", ab.len(), tr("à rendre par Blender", "to render with Blender"));
     blender::lot(ab, &|a, r| noter(a, r.map(|_| ())));
-    for (e, (ok, ko)) in bilan.lock().unwrap().iter() { println!("{e:>5} : {ok} réussis, {ko} échecs"); }
+    for (e, (ok, ko)) in bilan.lock().unwrap().iter() { println!("{e:>5} : {ok} {}, {ko} {}", tr("réussis", "ok"), tr("échecs", "failed")); }
     println!("total {:.1} s", debut.elapsed().as_secs_f32());
 }
 
 fn main() -> glib::ExitCode {
     let _ = fs::create_dir_all(vignette::dossier_cache());
     let args: Vec<String> = std::env::args().collect();
-    if args.get(1).is_some_and(|a| a == "--essai") {
+    if args.get(1).is_some_and(|a| a == "--check" || a == "--essai") {
         essai(args[2..].iter().map(PathBuf::from).collect());
         return glib::ExitCode::SUCCESS;
     }
-    if args.get(1).is_some_and(|a| a == "--classer") {
+    if args.get(1).is_some_and(|a| a == "--classify" || a == "--classer") {
         let d: Vec<PathBuf> = args[2..].iter().map(PathBuf::from).collect();
         let v: Vec<Arc<Asset>> = scan::parcourir(&d).into_iter().filter(|a| a.genre == Genre::Blend).map(Arc::new).collect();
         vignette::classer_tout(&v, &|| {});
-        for a in &v { println!("{}\t{}", ["?", "mesh", "matériau", "autre"][contenu(a) as usize], a.path.display()); }
+        for a in &v { println!("{}\t{}", ["?", "mesh", tr("matériau", "material"), tr("autre", "other")][contenu(a) as usize], a.path.display()); }
         return glib::ExitCode::SUCCESS;
     }
     let app = gtk::Application::builder().application_id("io.github.PathFinderBEon.PickMyAssets").build();

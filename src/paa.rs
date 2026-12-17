@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Lecture des textures DayZ .paa (DXT1/DXT5, LZO, swizzle des _nohq / _smdi).
 
+use crate::langue::tr;
+
 fn u16le(d: &[u8], o: usize) -> Option<usize> { Some(*d.get(o)? as usize | (*d.get(o + 1)? as usize) << 8) }
 
 struct Mip<'a> { w: usize, h: usize, lzo: bool, data: &'a [u8] }
 
 fn lire(d: &[u8]) -> Result<(u16, Option<[u8; 4]>, Vec<Mip<'_>>), String> {
-    let court = || "fichier tronqué".to_string();
+    let court = || tr("fichier tronqué", "truncated file").to_string();
     let typ = u16le(d, 0).ok_or_else(court)? as u16;
-    if !matches!(typ, 0xFF01 | 0xFF05) { return Err(format!("type PAA {typ:04X} non géré")); }
+    if !matches!(typ, 0xFF01 | 0xFF05) { return Err(format!("{} : {typ:04X}", tr("type PAA non géré", "unsupported PAA type"))); }
     let (mut o, mut swiz) = (2, None);
     while d.get(o..o + 4) == Some(b"GGAT") {
         let l = u32::from_le_bytes(d.get(o + 8..o + 12).ok_or_else(court)?.try_into().unwrap()) as usize;
@@ -26,7 +28,7 @@ fn lire(d: &[u8]) -> Result<(u16, Option<[u8; 4]>, Vec<Mip<'_>>), String> {
         mips.push(Mip { w: w & 0x7FFF, h, lzo: w & 0x8000 != 0, data });
         o += 7 + n;
     }
-    if mips.is_empty() { return Err("aucune image dans le PAA".into()); }
+    if mips.is_empty() { return Err(tr("aucune image dans le PAA", "no image in this PAA").into()); }
     Ok((typ, swiz, mips))
 }
 
@@ -40,7 +42,7 @@ pub fn decoder(d: &[u8], mini: usize) -> Result<(u32, u32, Vec<u8>), String> {
     let attendu = m.w.div_ceil(4) * m.h.div_ceil(4) * bloc;
     let tampon;
     let data = if m.lzo { tampon = lzo(m.data, attendu)?; &tampon[..] } else { m.data };
-    if data.len() < attendu { return Err("image PAA incomplète".into()); }
+    if data.len() < attendu { return Err(tr("image PAA incomplète", "incomplete PAA image").into()); }
     let mut px = dxt(data, m.w, m.h, typ == 0xFF05);
     if let Some(s) = swiz {
         // ordre du fichier : A, R, G, B ; 0-3 = canal, 4-7 = canal inversé, 8 = plein, 9 = vide
@@ -92,7 +94,8 @@ fn dxt(d: &[u8], w: usize, h: usize, dxt5: bool) -> Vec<u8> {
 }
 
 fn lzo(d: &[u8], taille: usize) -> Result<Vec<u8>, String> {
-    const E: &str = "LZO invalide";
+    #[allow(non_snake_case)]
+    let E = tr("LZO invalide", "invalid LZO data");
     let mut out: Vec<u8> = Vec::with_capacity(taille);
     let mut i = 0;
     let lit = |i: &mut usize| -> Result<usize, String> { let v = *d.get(*i).ok_or(E)?; *i += 1; Ok(v as usize) };

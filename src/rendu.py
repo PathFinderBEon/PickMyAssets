@@ -53,7 +53,7 @@ def rendre_materiau(_sc, sortie):
     mats = [m for m in bpy.data.materials if not m.is_grease_pencil]
     mats.sort(key=lambda m: (m.asset_data is None, not m.use_nodes))
     if not mats:
-        raise RuntimeError("aucun objet ni matériau dans ce .blend")
+        raise RuntimeError(os.environ.get("PICKMYASSETS_VIDE", "no object or material in this .blend"))
     sc = bpy.data.scenes.new("pickmyassets")
     bpy.context.window.scene = sc
     import bmesh

@@ -8,7 +8,7 @@ Il ne déplace, ne renomme, ne copie et ne modifie jamais tes fichiers : tes dos
 
 [English version](README.md)
 
-![PickMyAssets](captures/pickmyassets.png)
+![PickMyAssets](captures/pickmyassets.fr.png)
 
 ## Ce qu'il fait
 
@@ -18,6 +18,8 @@ Il ne déplace, ne renomme, ne copie et ne modifie jamais tes fichiers : tes dos
 - **DayZ** : textures `.paa` (DXT1 et DXT5, y compris les `_nohq` / `_smdi` aux canaux permutés). Les `.p3d` sont listés sans vignette.
 - Recherche par nom de fichier ou de dossier, filtre par type, tri par date, nom, taille ou dossier.
 - Glisser-déposer d'un ou plusieurs fichiers vers Blender ou une autre application.
+
+L'interface est en français si ton système l'est, en anglais sinon. Pour forcer une langue : `LANGUAGE=fr pickmyassets`.
 
 ## Installation
 
@@ -44,7 +46,7 @@ Le script compile le programme et l'installe pour l'utilisateur courant seulemen
 - Blender est cherché dans `$PICKMYASSETS_BLENDER`, puis `~/Documents/blender-*`, puis le `PATH`.
 - Les liens symboliques, les fichiers cachés et les autres disques montés dans un dossier sont ignorés.
 - Les vignettes sont dans `~/.cache/pickmyassets` (effaçable sans risque), la liste des dossiers dans `~/.config/pickmyassets/dossiers.txt`.
-- `pickmyassets --essai DOSSIER` fabrique toutes les vignettes sans fenêtre ; `pickmyassets --classer DOSSIER` liste les `.blend` d'après leur contenu.
+- `pickmyassets --check DOSSIER` fabrique toutes les vignettes sans fenêtre ; `pickmyassets --classify DOSSIER` liste les `.blend` d'après leur contenu.
 
 ## Crédits
 

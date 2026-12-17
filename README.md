@@ -19,7 +19,7 @@ It never moves, renames, copies or modifies your files: your folders stay exactl
 - Search by file or folder name, filter by type, sort by date, name, size or folder.
 - Drag and drop one or several files into Blender or any other application.
 
-The interface is in French only for now.
+The interface is in English, or in French if your system is. To force one: `LANGUAGE=en pickmyassets`.
 
 ## Install
 
@@ -39,14 +39,14 @@ cd PickMyAssets
 sh installer.sh
 ```
 
-This builds the program and installs it for the current user only, in `~/.local`. Then click **Dossiers** to add a folder.
+This builds the program and installs it for the current user only, in `~/.local`. Then click **Folders** to add a folder.
 
 ## Good to know
 
 - Blender is looked up in `$PICKMYASSETS_BLENDER`, then `~/Documents/blender-*`, then your `PATH`.
 - Symbolic links, hidden files and other disks mounted inside a folder are skipped.
 - Thumbnails are stored in `~/.cache/pickmyassets` (safe to delete), the folder list in `~/.config/pickmyassets/dossiers.txt`.
-- `pickmyassets --essai FOLDER` builds every thumbnail without a window; `pickmyassets --classer FOLDER` lists `.blend` files by content.
+- `pickmyassets --check FOLDER` builds every thumbnail without a window; `pickmyassets --classify FOLDER` lists `.blend` files by content.
 
 ## Credits
 
